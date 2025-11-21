@@ -1,0 +1,5 @@
+Flask
+syllapy
+PyPDF2
+requests
+reportlab

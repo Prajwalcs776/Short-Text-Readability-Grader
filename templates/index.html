@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readability Grader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Clarity</h1>
+            <p class="subtitle">Advanced Text Readability Analyzer</p>
+        </header>
+
+        <main>
+            {% if error %}
+            <div class="error-message"
+                style="background: #ef4444; color: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; text-align: center;">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <section class="card input-section">
+                <form method="POST" enctype="multipart/form-data" id="mainForm">
+                    <div class="file-upload-wrapper">
+                        <label for="file" class="file-label">Upload PDF or TXT file (optional)</label>
+                        <input type="file" name="file" id="file" accept=".txt,.pdf">
+                    </div>
+
+                    <textarea name="text" placeholder="Paste your text here or upload a file..."
+                        required>{{ text }}</textarea>
+
+                    <div class="controls">
+                        <button type="submit" name="action" value="analyze" class="btn btn-primary">Analyze
+                            Text</button>
+                    </div>
+
+                    <div class="ai-section"
+                        style="margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                        <h3 style="margin-bottom: 0.5rem; font-size: 1.2rem;">AI Enhancement</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">Automatically
+                            fix grammar and improve clarity.</p>
+                        <button type="submit" name="action" value="fix" class="btn btn-secondary">Fix Grammar &
+                            Improve</button>
+                    </div>
+                </form>
+            </section>
+
+            {% if results %}
+            <section class="results-section">
+                <div class="results-grid">
+                    <div class="score-card">
+                        <div class="score-value">{{ results.grade }}</div>
+                        <div class="score-label">Grade Level</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value">{{ results.reading_ease }}</div>
+                        <div class="score-label">Reading Ease</div>
+                    </div>
+                </div>
+
+                {% if results.suggestions %}
+                <div class="card suggestions-panel">
+                    <h3>Suggestions</h3>
+                    <ul class="suggestions-list">
+                        {% for suggestion in results.suggestions %}
+                        <li class="suggestion-item">
+                            <div class="suggestion-text">
+                                {% if suggestion.type == 'grammar_error' %}
+                                <span
+                                    style="background: #ef4444; color: white; padding: 0.1rem 0.4rem; border-radius: 0.2rem; font-size: 0.7rem; margin-right: 0.5rem;">GRAMMAR</span>
+                                {% endif %}
+                                "{{ suggestion.text }}"
+                            </div>
+                            <div class="suggestion-msg">
+                                {{ suggestion.message }}
+                                {% if suggestion.replacement %}
+                                <br><span style="color: var(--success-color); font-size: 0.9em;">Suggestion: {{
+                                    suggestion.replacement }}</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            {% if corrected_text %}
+            <section class="card corrected-section" style="border: 2px solid var(--success-color);">
+                <h2 style="color: var(--success-color); margin-bottom: 1rem;">AI Corrected Version</h2>
+                <div class="results-grid">
+                    <div class="score-card">
+                        <div class="score-value">{{ corrected_results.grade }}</div>
+                        <div class="score-label">New Grade Level</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value">{{ corrected_results.reading_ease }}</div>
+                        <div class="score-label">New Reading Ease</div>
+                    </div>
+                </div>
+                <div class="corrected-text-display"
+                    style="background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; white-space: pre-wrap;">
+                    {{ corrected_text }}</div>
+
+                <form method="POST" style="display: flex; gap: 1rem;">
+                    <input type="hidden" name="corrected_text_content" value="{{ corrected_text }}">
+                    <button type="submit" name="action" value="download" class="btn btn-success"
+                        style="flex: 1;">Download TXT</button>
+                    <button type="submit" name="action" value="download_pdf" class="btn btn-primary"
+                        style="flex: 1; background: #ef4444;">Download PDF</button>
+                </form>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+</body>
+
+</html>
